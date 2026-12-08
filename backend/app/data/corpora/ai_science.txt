@@ -1,0 +1,42 @@
+Language modeling is a fundamental task in machine learning and natural language processing.
+A language model estimates the probability distribution over sequences of tokens in a vocabulary.
+In an autoregressive decoder-only Transformer, each token is predicted conditioned strictly on previous tokens.
+Before a model processes text, a tokenizer splits raw characters into discrete tokens and maps each token to an integer index.
+
+Every integer token ID is converted into a dense vector representation by an embedding matrix.
+Because self-attention has no built-in notion of token order, positional encoding adds order information to each token vector.
+Sinusoidal positional encoding uses sine and cosine waves of different frequencies across embedding dimensions.
+This allows the Transformer to distinguish positions and measure relative distances between tokens in a sequence.
+
+Inside a Transformer block, pre-layer normalization stabilizes hidden activations before computing attention and feed-forward updates.
+Self-attention projects each input vector into three distinct representations called query, key, and value vectors.
+The query vector represents what information a token is searching for across the context window.
+The key vector describes what information each token offers to other tokens in the sequence.
+The value vector holds the actual content that will be aggregated when attention weights are applied.
+
+Scaled dot-product attention computes similarity scores between every query and every key vector.
+Dividing the dot product by the square root of the head dimension keeps gradients well scaled during backpropagation.
+Causal masking adds negative infinity to all future positions above the main diagonal of the score matrix.
+After applying softmax, every future token receives exactly zero attention probability.
+This guarantees that the model cannot peek ahead at upcoming tokens during training or inference.
+
+Multi-head attention splits the embedding dimension into several parallel attention heads.
+Each head learns to focus on different linguistic relationships such as syntax, punctuation, or long-range context.
+The outputs from all heads are concatenated and projected back into the model embedding space.
+Residual connections add the layer input directly to the sublayer output so gradients flow smoothly through deep networks.
+
+Following self-attention, a position-wise feed-forward network transforms each token representation independently.
+The network expands the hidden state into a wider intermediate space, applies GELU activation, and projects back to the model dimension.
+A final layer normalization prepares the hidden states before the linear language modeling head computes vocabulary logits.
+Cross-entropy loss compares predicted probability distributions against the true next token shifted by one position.
+
+Perplexity measures how uncertain the language model is when predicting the next token on held-out text.
+Lower perplexity indicates that the model assigns higher probability to the actual tokens observed in the evaluation corpus.
+During optimization, AdamW updates weights using adaptive first and second moment estimates with decoupled weight decay.
+Gradient clipping limits the maximum norm of parameter gradients to prevent sudden spikes during optimization.
+
+During text generation, greedy decoding always selects the single token with the highest probability at each step.
+Temperature scaling adjusts the sharpness of the logits before softmax is applied.
+Low temperatures make the distribution more confident and deterministic, while high temperatures encourage diverse token choices.
+Top-k sampling restricts selection to the k most probable candidate tokens before normalizing probabilities.
+Step by step, each newly predicted token is appended to the sequence to continue autoregressive language generation.
